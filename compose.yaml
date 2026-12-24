@@ -1,0 +1,23 @@
+services:
+  pipeline:
+    build: .
+    # Match the host owner so 0700 inputs and 0600 keys stay private.
+    user: "${HARVESTIQ_UID:-10001}:${HARVESTIQ_GID:-10001}"
+    environment:
+      HARVESTIQ_MARKET_CSV: "${HARVESTIQ_MARKET_CSV:-}"
+      HARVESTIQ_MARKET_CONFIG: "${HARVESTIQ_MARKET_CONFIG:-}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./private:/inputs:ro
+      - ./private/output:/outputs
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "pytest -p no:cacheprovider && exec harvestiq --input /inputs --output /outputs --key-file /inputs/.harvestiq_key"
+  test:
+    build: .
+    read_only: true
+    tmpfs:
+      - /tmp
+    entrypoint: ["pytest", "-p", "no:cacheprovider"]

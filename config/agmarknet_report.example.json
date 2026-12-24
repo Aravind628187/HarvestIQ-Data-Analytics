@@ -1,0 +1,61 @@
+{
+  "source": "Agmarknet",
+  "commodity": "Potato",
+  "source_url": "https://agmarknet.gov.in/datewisespeccommdodityinput",
+  "source_url_kind": "official_report_form_not_exact_download_url",
+  "source_file": "REPLACE_WITH_ORIGINAL_FILENAME",
+  "acquisition_method": "manual_export_user_verified",
+  "downloaded_at": null,
+  "download_timestamp_status": "not_provided",
+  "received_at": "REPLACE_WITH_ACTUAL_ISO_RECEIPT_TIME_WITH_TIMEZONE",
+  "sha256": "REPLACE_WITH_SHA256_OF_UNEDITED_REPORT",
+  "price_unit": "INR/quintal",
+  "arrivals_unit": "tonne",
+  "arrivals_grain": "market-variety-day",
+  "skip_rows": 1,
+  "report_title": "Daily Price Arrival Report-01-03-2026 to 31-03-2026 for Uttar Pradesh",
+  "date_format": "%d-%m-%Y",
+  "thousands_separator": ",",
+  "row_filters": {
+    "State/UT": "Uttar Pradesh"
+  },
+  "columns": {
+    "date": "Arrival Date",
+    "market": "Market",
+    "commodity": "Commodity",
+    "variety": "Variety",
+    "grade": "Grade",
+    "price_min": "Min Price",
+    "price_modal": "Modal Price",
+    "price_max": "Max Price",
+    "arrivals": "Arrival Quantity",
+    "price_unit": "Price Unit",
+    "arrivals_unit": "Arrival Unit"
+  },
+  "source_price_unit": "Rs./Quintal",
+  "source_arrivals_unit": "Metric Tonnes",
+  "source_grades": [
+    "FAQ"
+  ],
+  "markets": {
+    "Agra APMC": {
+      "canonical": "Agra",
+      "source_market_id": "Agra APMC"
+    },
+    "Farukhabad APMC": {
+      "canonical": "Farrukhabad",
+      "source_market_id": "Farukhabad APMC"
+    }
+  },
+  "source_market_identifier_kind": "native_label_no_numeric_id_in_export",
+  "varieties": {
+    "Other": "Other"
+  },
+  "benchmark_varieties": {
+    "Pukhraj": "Other",
+    "Chipsona": "Other",
+    "Bahar": "Other",
+    "Safed": "Other"
+  },
+  "benchmark_assumption": "Use the same-date market Potato/Other/FAQ series as an indicative common benchmark for Pukhraj, Chipsona, Bahar and Safed. Other does not establish variety or grade equivalence; flag every such comparison. User requested this documented assumption; client acceptance remains pending."
+}

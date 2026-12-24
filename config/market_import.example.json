@@ -1,0 +1,33 @@
+{
+  "source": "Agmarknet",
+  "source_url": "https://agmarknet.gov.in/REPLACE_WITH_EXACT_EXPORT_URL",
+  "downloaded_at": "REPLACE_WITH_ISO_TIMESTAMP_WITH_TIMEZONE",
+  "sha256": "REPLACE_WITH_SHA256_OF_UNEDITED_DOWNLOAD",
+  "price_unit": "INR/quintal",
+  "arrivals_unit": "REPLACE_WITH_tonne_OR_quintal",
+  "arrivals_grain": "market-variety-day",
+  "columns": {
+    "date": "REPLACE_WITH_NATIVE_DATE_COLUMN",
+    "market": "REPLACE_WITH_NATIVE_MARKET_COLUMN",
+    "variety": "REPLACE_WITH_NATIVE_VARIETY_COLUMN",
+    "price_min": "REPLACE_WITH_NATIVE_MIN_COLUMN",
+    "price_modal": "REPLACE_WITH_NATIVE_MODAL_COLUMN",
+    "price_max": "REPLACE_WITH_NATIVE_MAX_COLUMN",
+    "arrivals": "REPLACE_WITH_NATIVE_ARRIVALS_COLUMN"
+  },
+  "markets": {
+    "REPLACE_WITH_EXACT_AGRA_APMC_LABEL": {
+      "canonical": "Agra",
+      "source_market_id": "REPLACE_WITH_VERIFIED_ID"
+    },
+    "REPLACE_WITH_EXACT_FARRUKHABAD_APMC_LABEL": {
+      "canonical": "Farrukhabad",
+      "source_market_id": "REPLACE_WITH_VERIFIED_ID"
+    }
+  },
+  "varieties": {
+    "REPLACE_WITH_VERIFIED_NATIVE_VARIETY": "Pukhraj"
+  },
+  "commodity": "Potato",
+  "date_format": "%d/%m/%Y"
+}

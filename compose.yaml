@@ -5,13 +5,14 @@ services:
     user: "${HARVESTIQ_UID:-10001}:${HARVESTIQ_GID:-10001}"
     environment:
       HARVESTIQ_MARKET_CSV: "${HARVESTIQ_MARKET_CSV:-}"
+      HARVESTIQ_MARKET_CATALOG: "${HARVESTIQ_MARKET_CATALOG:-}"
       HARVESTIQ_MARKET_CONFIG: "${HARVESTIQ_MARKET_CONFIG:-}"
     read_only: true
     tmpfs:
       - /tmp
     volumes:
       - ./private:/inputs:ro
-      - ./private/output:/outputs
+      - ./private/release_output:/outputs
     entrypoint: ["/bin/sh", "-c"]
     command:
       - "pytest -p no:cacheprovider && exec harvestiq --input /inputs --output /outputs --key-file /inputs/.harvestiq_key"
@@ -21,3 +22,21 @@ services:
     tmpfs:
       - /tmp
     entrypoint: ["pytest", "-p", "no:cacheprovider"]
+
+  dashboard:
+    build: .
+    user: "${HARVESTIQ_UID:-10001}:${HARVESTIQ_GID:-10001}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      HARVESTIQ_OUTPUT: /outputs
+    volumes:
+      - ./private/release_output:/outputs:ro
+    ports:
+      - "127.0.0.1:8501:8501"
+    command: ["streamlit", "run", "dashboard/app.py", "--server.address", "0.0.0.0", "--server.port", "8501", "--browser.gatherUsageStats", "false"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

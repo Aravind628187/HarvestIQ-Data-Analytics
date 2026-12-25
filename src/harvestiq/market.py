@@ -163,3 +163,38 @@ def import_market(path: Path | None, config: Path | None, month: str):
 def month_days(month: str):
     year, mm = map(int, month.split("-"))
     return [date(year, mm, day) for day in range(1, calendar.monthrange(year, mm)[1]+1)]
+
+
+def import_market_catalog(catalog: Path):
+    """Import supplied months; enumerate every missing seasonal date explicitly."""
+    from .contracts import PERIODS
+    try:
+        document=json.loads(catalog.read_text())
+        expected=[p.replace('_','-') for p in PERIODS]
+        rows,files,seen=[],[],set()
+        mappings=None
+        for item in sorted(document['months'],key=lambda item:item['month']):
+            month=item['month']
+            if month not in expected or month in seen:
+                raise ValueError('Duplicate or out-of-season market month')
+            seen.add(month)
+            csv_path=catalog.parent/item['csv']
+            config_path=catalog.parent/item['config']
+            records,metadata=import_market(csv_path,config_path,month)
+            crosswalk=(metadata.get('benchmark_varieties',{}),metadata.get('benchmark_assumption',''))
+            if mappings is not None and crosswalk!=mappings:
+                raise ValueError('Benchmark assumptions differ across monthly imports')
+            mappings=crosswalk
+            rows.extend(records);files.append(metadata)
+        if not files:
+            raise ValueError('Empty market catalog')
+        return rows,dict(status='IMPORTED' if len(seen)==len(expected) else 'IMPORTED_PARTIAL_SEASON',
+            requested_months=expected,imported_months=sorted(seen),missing_months=sorted(set(expected)-seen),
+            files=files,source_record_count=sum(f['source_record_count'] for f in files),
+            imported_rows=len(rows),skipped_records=sum(f['skipped_records'] for f in files),
+            benchmark_varieties=mappings[0],benchmark_assumption=mappings[1],
+            missing_dates={market:[str(day) for month in expected for day in month_days(month)
+                if (market,day) not in {(r['market_key'],r['trade_date']) for r in rows}]
+                for market in ('Agra','Farrukhabad')})
+    except (ValueError,KeyError,TypeError):
+        raise ContractError('Market catalog failed period, source or benchmark contract') from None

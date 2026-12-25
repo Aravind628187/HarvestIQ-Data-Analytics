@@ -1,8 +1,8 @@
-# HarvestIQ Release 1.0 — First Slice status
+# HarvestIQ Release 1.0 — Historical First Slice verification
 
 Yamuna Cold Storage and Agro Pvt. Ltd. · Team No. 32 · 24 December 2026
 
-**The First Slice is implemented and verified locally and in Docker, including the supplied real March market report. Ready for client first-slice review; client approval is still pending. No full dashboard, stock allocation, profitability calculator or forecasting has been developed. Sanitized source publication to `main` is authorized after the final Git security review; client approval for further development remains pending.**
+**The First Slice is implemented and verified locally and in Docker, including the supplied real March market report. This records the initial verified slice. The client subsequently authorized remaining Release 1.0 development at 18:23 IST on 24 December 2026; current implementation/approval status is in RELEASE_1_STATUS.md. Sanitized source publication to `main` is authorized after the final Git security review; the subsequent development authorization supersedes the former scope restriction.**
 
 ## Completed input review and integration
 
@@ -48,9 +48,9 @@ The security scan checks known source names, phones and key bytes; the literal T
 
 ## Remaining approvals and provenance follow-ups
 
-1. Obtain **client first-slice approval**, including acceptance of the indicative Other/FAQ benchmark and review of flagged ledger rows. Do not begin the full dashboard, calculator, forecasting or broader Release 1.0 work before approval.
+1. **Superseded scope gate:** the user communicated client authorization for remaining Release 1.0 development at 18:23 IST on 24 December 2026. Indicative benchmark acceptance, flagged-row review and final UAT remain tracked in the current release status.
 2. Original download timestamp and exact download URL were not supplied. They are documented as unknown; receipt time and the official reporting form are separately recorded. Numeric APMC IDs are absent from the export; exact native labels serve as identifiers. No metadata was fabricated. These are provenance follow-ups, not a claim that source acquisition is still blocked.
 3. The user has authorized the initial sanitized source commit and push to `main` after security review. GitHub Actions runs the synthetic and Docker checks on push; verify the published commit’s result in GitHub Actions. Local verification is documented above; the remote run is the source of truth for CI status.
 4. Earlier commercial assumptions and unavailable opening history remain documented in the decision log. No inventory or profitability conclusion is asserted.
 
-`docs/market_sources.md` records verified source coverage and the benchmark assumption. `docs/decision_log.md` records approved rules separately from provisional choices. Stop at this First Slice until the client approves further development.
+`docs/market_sources.md` records verified source coverage and the benchmark assumption. `docs/decision_log.md` records approved rules separately from provisional choices. The historical First Slice restriction has been superseded; see RELEASE_1_STATUS.md and the decision log for current scope.

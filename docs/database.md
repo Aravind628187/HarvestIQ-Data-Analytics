@@ -1,6 +1,6 @@
 # Database and transformations
 
-This is the first-slice database only. DDL and transformations are shipped as package resources in `src/harvestiq/sql/` so installed packages and Docker execute the same SQL.
+This documents the original source layer; Release 1.0 extends it with the model tables/views in design_release_1.md. DDL and transformations are shipped as package resources in `src/harvestiq/sql/` so installed packages and Docker execute the same SQL.
 
 | Object | Grain / key | Integrity and purpose |
 |---|---|---|
@@ -24,6 +24,6 @@ After constraints and file/audit/fact counts pass, the nine required tables, aux
 
 Publication builds in a sibling staging directory, closes/checkpoints the database, then renames the completed version and atomically replaces the `CURRENT` pointer. A failure removes staging and preserves the previous pointer. Use one writer per output directory. An already-published run must have identical logical hashes; code changes require a new rules version. This is an atomic visibility contract, not a distributed transaction or guarantee against hardware failure. Private databases are not Git artifacts.
 
-No allocation, stock movement, storage result or calculator table/view is implemented before first-slice approval.
+The subsequent Release 1.0 authorization adds allocation, stock movement, storage and profitability tables/views plus the shared calculator; see design_release_1.md.
 
 Rule set `first-slice-2` adds native report title/comma/unit handling and the opt-in Other benchmark. Crosswalk content is included in logical hashes; ingest/run metadata still records the code fingerprint. Source market identifiers for this export are the exact native APMC labels because no numeric APMC IDs appear in it.

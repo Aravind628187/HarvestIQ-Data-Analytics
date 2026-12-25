@@ -10,6 +10,10 @@
 !scripts/
 !scripts/**
 !README.md
+!dashboard/
+!dashboard/*.py
+!.streamlit/
+!.streamlit/config.toml
 **/__pycache__/
 **/*.pyc
 # Defense in depth even if a private file is mistakenly placed under source.

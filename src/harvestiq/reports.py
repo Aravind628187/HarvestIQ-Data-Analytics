@@ -44,5 +44,7 @@ def make_reports(directory: Path, manifests, audit, market_metadata):
         + '\n\nMarket status: ' + market_metadata['status']
         + '. No missing values are filled. Missing payment date means unknown payment status, not confirmed unpaid. '
         'Ledger amount is preserved; QTY/UNIT governs provisional quantity. '
-        'Write-offs are parsed only; no stock allocation, loss or profitability is calculated.\n')
+        'Explicit write-off bag remarks feed the FIFO model; unquantified remarks never create losses. '
+        'Inventory, loss and profitability are analytical estimates with unknown true opening stock; '
+        'see the lot movements, allocations and findings report for calculation evidence.\n')
     return report

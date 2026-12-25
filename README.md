@@ -1,109 +1,107 @@
-# HarvestIQ Release 1.0 — First Slice
+# HarvestIQ Release 1.0
 
 Yamuna Cold Storage and Agro Pvt. Ltd. · Team No. 32
 
-Python ingestion, validation, row reconciliation and private typed Parquet/DuckDB storage for December 2025–November 2026. Includes a strict one-month public-market import interface and exact-date comparisons. Curated rows are provisional where flagged. This slice does not implement a dashboard, stock allocation, profitability calculator or forecasting.
+Private, reproducible own-account trading, FIFO inventory, storage economics, payment and market analytics. The client authorized remaining Release 1.0 development on 24 December 2026 at 18:23 IST. This extends the verified First Slice. It includes a nine-page Streamlit dashboard and an estimate-only calculator sharing the historical storage functions.
+
+**Data limits:** twelve ledger months are available, but only March 2026 market data has been supplied. Eleven real market exports remain required. Opening inventory, chamber transfers, receipt amounts and some ledger values are uncertain. No missing observations, partial payments or inventory are invented. Other/FAQ benchmarks are explicitly indicative. R19 weekly arrivals, rental stock, loans, ML and forecasting are excluded.
 
 ## macOS setup
 
-Install Python 3.11+ and Docker Desktop. From the repository root:
+Use Python 3.11+ in a fresh virtual environment:
 
 ```sh
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.lock
 python -m pip install --no-deps --no-build-isolation -e .
+python -m pip check
 pytest
 ```
 
-Place the original twelve `YCS_ledger_YYYY_MM.csv` files in `private/` without editing them. Keep all client documents there too. The input directory must have the exact twelve expected ledger filenames. UTF-8 (optional BOM), comma delimiter, exact header order and 18 fields per record are required. The run fails before publication on a broken file contract.
+Dependencies are pinned, including Streamlit/Plotly/ReportLab. PyArrow is 26.0.1 for compatibility with the installed Streamlit constraint; existing typed-Parquet tests remain in the suite. Playwright is a QA dependency; CI AppTest tests do not download or require a browser. Native browser QA can use an installed Chrome.
 
-Create the private HMAC key once; keep it backed up privately. Reusing it keeps pseudonymous identifiers stable. Never rotate it merely to rebuild data.
+## Private inputs and seasonal market catalog
+
+Keep all original CSVs/PDFs under ignored `private/`. Do not edit originals. Twelve exact `YCS_ledger_YYYY_MM.csv` filenames are required (December 2025–November 2026). On a new authorized installation, create a persistent private key once:
 
 ```sh
 harvestiq --init-key
-harvestiq
 ```
 
-If the key already exists, do not run `--init-key` again; it has been initialized for the current local review. Fresh clones need their own client-authorized key. Missing party codes remain unresolved, with a flag and null party key; no identity is guessed from a name or phone number.
+The current workspace already has its key; do not overwrite or rotate it for a rebuild. Keep it backed up privately. No names/phones/villages are used to guess party identities.
+
+The current `private/market_catalog.json` references the verified original March report and `private/market_import.json`. A new workspace can register its manually obtained report using:
+
+```sh
+python scripts/add_market_report.py \
+  --csv 'private/Daily Price Arrival Report-01-03-2026 to 31-03-2026 for Uttar Pradesh.csv' \
+  --month 2026-03 --catalog private/market_catalog.json
+```
+
+Do not register an already cataloged month again. [Market source instructions](docs/market_sources.md) give exact dates and commands for the eleven missing months. A catalog file is private runtime configuration; a public placeholder template is in `config/`. The existing single-CSV `--market-csv ... --market-config ... --market-month ...` interface is retained, but the seasonal catalog is recommended for Release 1.0.
+
+## Build and launch locally
+
+```sh
+harvestiq --market-catalog private/market_catalog.json --output private/release_output
+HARVESTIQ_OUTPUT=private/release_output streamlit run dashboard/app.py \
+  --server.address 127.0.0.1 --server.port 8501
+```
+
+Open **http://127.0.0.1:8501**. The server binds locally; no public hosting is configured. If no dataset is published, the app shows an empty state and still provides the calculator. Use the calculator's full holding dates; optional scenario write-offs are assumed immediately before sale.
+
+Pages: Executive Overview; Data Quality and Reconciliation; Purchase and Sales Analytics; Market Price Comparison; Inventory and Chamber Stock; Storage Loss and Cost Analysis; Profitability Analysis; Farmer and Buyer Payment Analysis; Profit and Loss Calculator.
+
+Filters apply in parameterized SQL. Trading chamber is the recorded transaction chamber; stock/profit chamber is the originating purchase lot. Stock snapshots are complete month-end positions within the selected dates. Payment reports use an explicit as-of date and show received/due only where the full payment is recorded; unknown balance estimates remain separate. Downloads are deidentified but financially confidential and must remain private.
 
 ## Docker execution
 
-Start Docker Desktop with `open /Applications/Docker.app` and wait until `docker info` succeeds. On a fresh macOS machine, install the Apple Silicon or Intel Docker Desktop package from https://docs.docker.com/desktop/setup/install/mac-install/ first, launch it, and complete its first-run setup. Create `private/output` and initialize the key before running the container. Inputs are mounted read-only; only the output mount is writable. Docker build context is allowlisted and contains no client data or key.
+Install/start Docker Desktop from [Docker's macOS instructions](https://docs.docker.com/desktop/setup/install/mac-install/) and wait until `docker info` succeeds. No source data is included in the image.
 
 ```sh
-mkdir -p private/output
+mkdir -p private/release_output
 export HARVESTIQ_UID="$(id -u)"
 export HARVESTIQ_GID="$(id -g)"
-docker info
+export HARVESTIQ_MARKET_CATALOG=/inputs/market_catalog.json
+unset HARVESTIQ_MARKET_CSV HARVESTIQ_MARKET_CONFIG
+
 docker compose run --build --rm test
 docker compose run --build --rm pipeline
+docker compose up --build dashboard
 ```
 
-The pipeline service runs synthetic tests before ingesting. The image defaults to UID 10001. The pipeline Compose service uses `HARVESTIQ_UID`/`HARVESTIQ_GID` to match the host owner; export them as above on macOS and Linux so 0700 private directories and 0600 keys remain readable without weakening permissions. The output directory must be writable by that owner. Both services use a read-only root filesystem and temporary `/tmp`. The Docker base image uses the maintained Python 3.11 slim tag; Python dependencies are exactly pinned in `requirements.lock`.
+Open **http://127.0.0.1:8501**. Host UID/GID permits access to restricted 0700 private directories/0600 keys without weakening permissions. Pipeline inputs are read-only; only the output volume is persistently writable. The dashboard mounts only curated output read-only and publishes its port on host loopback. Containers use a read-only root filesystem and temporary `/tmp`.
 
-## Public market import
+Stop with `docker compose down`. Do not map dashboard ports to `0.0.0.0` on the host or expose private data through a public tunnel. Any remote client deployment requires separately reviewed authentication, private network/reverse-proxy access, TLS and retention; no public deployment was performed.
 
-The supplied March 2026 Agmarknet report is integrated and verified. The native report has a title row before its header, comma-grouped numbers, prices in INR/quintal and arrivals in metric tonnes. The adapter skips the configured title record, validates the row units, and converts arrivals ×10. Original bytes stay unchanged in `private/`.
+## Outputs and reports
 
-The current local sidecar is `private/market_import.json`. To reproduce the native run:
+`private/release_output/CURRENT` identifies the immutable version under `versions/`. A failed schema, model invariant or report run preserves the previous pointer. Use one writer per output directory. The dashboard resolves a completed version read-only; source/rule/key fingerprints identify the run.
 
-```sh
-harvestiq --market-month 2026-03 \
-  --market-csv 'private/Daily Price Arrival Report-01-03-2026 to 31-03-2026 for Uttar Pradesh.csv' \
-  --market-config private/market_import.json
-```
+Each version includes the original nine typed base tables plus the benchmark crosswalk and seven analytical tables, SQL views, Parquet, DuckDB, source provenance, quality/reconciliation and market coverage. `reports/` contains monthly stock, buyer outstanding, payment analysis, lot profitability and March→September cohort CSVs, plus **six-page findings.pdf** and findings.md. Prepared-by/sign-off roles remain pending manual confirmation.
 
-To run the full test-and-ingest service with the same report:
+The model checks monthly bag/weight balances, no future allocation, nonnegative snapshots, sale quantity/revenue closure, acquisition/storage cost conservation and no double loss deductions. Decimal calculations retain controlled precision; UI/chart floats are display only. Identical sources/config/key/code produce identical logical hashes and deterministic report PDF bytes, excluding operational ingestion timestamps.
 
 ```sh
-export HARVESTIQ_UID="$(id -u)"
-export HARVESTIQ_GID="$(id -g)"
-export HARVESTIQ_MARKET_CSV='/inputs/Daily Price Arrival Report-01-03-2026 to 31-03-2026 for Uttar Pradesh.csv'
-export HARVESTIQ_MARKET_CONFIG='/inputs/market_import.json'
-docker compose run --build --rm pipeline
-```
-
-Those environment variables are optional paths, not credentials. The CLI also accepts `HARVESTIQ_MARKET_CSV` and `HARVESTIQ_MARKET_CONFIG`; use host paths for a native invocation and `/inputs/` paths for Compose. With neither supplied, the fallback deliberately publishes no market observations and reports unavailable benchmarks; use the commands above to reproduce the integrated slice.
-
-For a new native report, copy `config/agmarknet_report.example.json` to a private sidecar and fill the actual checksum and acquisition metadata. The generic `config/market_import.example.json` still supports ordinary header-first CSVs. No real data or private acquisition metadata is embedded in those templates. An unknown original download timestamp remains null for an explicitly user-supplied manual export; receipt time is recorded separately, not invented as download time.
-
-Agra APMC maps to Agra; Farukhabad APMC maps to Farrukhabad. The native `Other` variety and FAQ grade are retained. An explicit sidecar crosswalk uses that same-date `Other` series as an **indicative common benchmark** for the four canonical ledger families. Every such comparison is labeled `ASSUMED_OTHER_BENCHMARK`, with source lineage and assumption text. It does not establish variety/grade equivalence. Exact variety references take priority when available. Source arrival rows are never copied across ledger varieties.
-
-See [market provenance and verified coverage](docs/market_sources.md). Missing dates remain absent; no previous-day substitution or filling is used. Invalid units/prices, malformed comma grouping, checksum changes, duplicate daily source keys and undocumented generic mapping stop publication. Other source grains/formats still require a reviewed adapter based on actual source evidence.
-
-## Outputs and repeatability
-
-Read `private/output/CURRENT`; its relative path identifies the published version. All outputs are ignored and confidential. Versions contain:
-
-- Nine required constrained DuckDB tables and corresponding typed Parquet datasets, plus an explicit benchmark crosswalk.
-- `row_audit.parquet`: checksum + logical row ordinal, disposition and nonexclusive reason codes; no original PII.
-- `reconciliation.md` / `.json`: file-wise balancing counts and exclusion breakdown.
-- `data_quality.md` / `.json`: material issues, corrections and coverage limitations.
-- `v_market_comparison.parquet`: every used transaction, benchmark and match/unmatched reason.
-- `v_market_gaps.parquet`: every date for both markets in the requested month, with separate missing price/arrival indicators.
-- `market_quality.json`: source row accounting, separate price/arrival coverage, date gaps, join statuses and mapping method counts.
-- `market_benchmark_mapping.parquet`: opt-in Other crosswalk and assumption.
-- `market_provenance.json` and `run.json`: source metadata, run ID, rule version and logical hashes.
-
-For independent source count/checksum verification, run `python scripts/verify_run.py private private/output`.
-
-The pipeline writes a staging directory, checks constraints/reconciliation, and publishes a version and replaces `CURRENT` only on success. A failed run preserves the last successful version. Do not run concurrent writers against the same output directory. No server or public endpoint is created. Downstream clients should open the database read-only.
-
-Identical input bytes, key, market metadata, packaged Python/SQL code and rule version yield the same run ID and logical table hashes. Ingestion execution timestamps are recorded but excluded from logical equality. Rebuilding an existing version verifies its logical hashes. Keep immutable versions; do not edit their files. Bump `RULES_VERSION` for semantic code changes.
-
-## Rules and review
-
-[Validation rules](docs/validation_rules.md), [database/SQL design](docs/database.md), [decision log](docs/decision_log.md), and [first-slice status](FIRST_SLICE_STATUS.md) describe handling and limitations. Preliminary counts are comparison evidence, never pipeline constants or acceptance shortcuts. Automated tests use synthetic data only and do not require the client files, credentials or network access.
-
-## Confidentiality and Git
-
-Never add client CSVs/PDFs, original party identifiers, keys, credentials, generated reports, Parquet or private databases to Git. `.gitignore` and the CI repository guard reject sensitive file classes/runtime locations; Docker uses a separate context allowlist. No real data is uploaded as a CI artifact. Review `git diff --cached` before committing and run:
-
-```sh
-python scripts/check_repository.py
+python scripts/verify_run.py private private/release_output
 python scripts/security_review.py
-git status --short --ignored
+python scripts/check_repository.py
+python scripts/dashboard_smoke.py
 ```
 
-The guard detects file classes and paths. The local security review additionally checks every private file is ignored and scans Git candidates/current tables for actual source names, phones and known key bytes; the literal TEST name placeholder is excluded to avoid matching test commands. It writes sanitized evidence to `private/security_review.json`. This is not a general PII detector. Keep source review and reports local. Publish only sanitized source after explicit authorization and final staged-content review. Use reviewed pull requests for subsequent changes according to the supplied BRD; the user has explicitly authorized the initial First Slice source publication to `main`. Stop at this slice pending client first-slice approval.
+The local security review prefers the current Release 1.0 output if present and checks all private files are ignored. It scans source names/phones and known key bytes, but is not a general PII detector. Source audit and financial outputs remain private.
+
+## Review and documentation
+
+- [Implementation status](RELEASE_1_STATUS.md) and [release notes](docs/release_notes.md)
+- [Updated design](docs/design_release_1.md), [decision log](docs/decision_log.md), [source validation](docs/validation_rules.md)
+- [R1–R22 traceability](docs/requirements_traceability.md), [UAT checklist](docs/uat_checklist.md)
+- [Market provenance and missing downloads](docs/market_sources.md), [security review](docs/security_review.md)
+- [Eight-minute walkthrough script](docs/walkthrough_script.md)
+
+Historical First Slice evidence remains in FIRST_SLICE_STATUS.md. Client authorization superseded its former development restriction; final UAT/production acceptance and remaining source acquisition are still pending.
+
+## Git and confidentiality
+
+Use reviewed feature branches and pull requests. Never commit confidential CSVs/PDFs, credentials, personal information, private databases, generated reports, screenshots or runtime sidecars. `.gitignore`, CI path/type guard and Docker context exclusions are complementary controls. Review staged blob contents before publishing. GitHub Actions uses synthetic fixtures only, runs Python and Docker tests and a localhost dashboard smoke check, and uploads no client artifacts.

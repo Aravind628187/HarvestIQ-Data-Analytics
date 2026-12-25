@@ -21,6 +21,14 @@ def test_end_to_end_repeatability_and_parquet(season, tmp_path):
     assert a.name == b.name
     one = json.loads((a/'run.json').read_text())
     assert one == json.loads((b/'run.json').read_text())
+    from harvestiq.analytics import ANALYTIC_TABLES
+    assert set(ANALYTIC_TABLES)<=set(one['logical_hashes'])
+    for report in ('findings.pdf','monthly_stock.csv','buyer_outstanding.csv',
+                   'profitability_allocations.csv','march_september_cohort.csv'):
+        assert (a/'reports'/report).read_bytes()==(b/'reports'/report).read_bytes()
+    quality=(a/'data_quality.md').read_text()
+    assert 'Write-offs are parsed only' not in quality
+    assert 'unknown true opening stock' in quality
     assert one['totals'] == dict(rows_read=12,used_unflagged=12,used_flagged=0,rows_used=12,rows_excluded=0)
     for table in TABLES:
         assert (a/f'{table}.parquet').exists()

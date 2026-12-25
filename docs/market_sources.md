@@ -72,3 +72,45 @@ Read `private/output/CURRENT` for the current version containing:
 - `private/market_independent_verification.json` and `private/market_join_verification.json` for independent checks of the whole export, selected observations and every matched modal/difference.
 
 Local tests and the actual-data Docker pipeline are verified as described in `FIRST_SLICE_STATUS.md`. Full-season market acquisition, dashboards, forecasting and profitability remain outside the First Slice.
+
+## Remaining Release 1.0 monthly downloads
+
+The client authorized remaining Release 1.0 development at 18:23 IST on 24 December 2026. The seasonal catalog is implemented, but only March has been supplied. The following are required source downloads, not fabricated observations:
+
+| Month | Start | End | Local availability |
+|---|---|---|---|
+| 2025-12 | 01-12-2025 | 31-12-2025 | Missing |
+| 2026-01 | 01-01-2026 | 31-01-2026 | Missing |
+| 2026-02 | 01-02-2026 | 28-02-2026 | Missing |
+| 2026-03 | 01-03-2026 | 31-03-2026 | Supplied and verified |
+| 2026-04 | 01-04-2026 | 30-04-2026 | Missing |
+| 2026-05 | 01-05-2026 | 31-05-2026 | Missing |
+| 2026-06 | 01-06-2026 | 30-06-2026 | Missing |
+| 2026-07 | 01-07-2026 | 31-07-2026 | Missing |
+| 2026-08 | 01-08-2026 | 31-08-2026 | Missing |
+| 2026-09 | 01-09-2026 | 30-09-2026 | Missing |
+| 2026-10 | 01-10-2026 | 31-10-2026 | Missing |
+| 2026-11 | 01-11-2026 | 30-11-2026 | Missing |
+
+For each missing month:
+
+1. Open the official Agmarknet reporting form linked above in a normal browser. Select Uttar Pradesh and Potato, choose that month/year (or the exact start/end range above if the report provides dates), and complete its CAPTCHA/token flow personally.
+2. Download the original daily CSV report with min/modal/max prices, arrival quantities, units, market and date fields. Preserve the full unedited report under `private/market_sources/`. Do not resave it in Excel. Keep exact Agra APMC and Farukhabad APMC labels; nearby district markets are not interchangeable.
+3. Record the actual download timestamp/URL separately when available. The helper never fabricates a download time and defaults to explicit unknown plus receipt time; correct acquisition metadata may be added to the private sidecar.
+4. Register the actual export (example for December):
+
+```sh
+.venv/bin/python scripts/add_market_report.py \
+  --csv 'private/market_sources/YOUR_ORIGINAL_DECEMBER_FILENAME.csv' \
+  --month 2025-12 --catalog private/market_catalog.json
+```
+
+The helper validates the original source with a generated private sidecar before catalog registration. It refuses duplicate months or overwriting acquisition metadata. It retains the common explicit Other benchmark assumption across months. If source format/units/labels differ, review the native export and extend the adapter rather than modifying the source.
+
+5. Rebuild and inspect coverage:
+
+```sh
+.venv/bin/harvestiq --market-catalog private/market_catalog.json --output private/release_output
+```
+
+The seasonal run emits all 365 dates for both markets (730 market-day coverage rows). Missing months are `MONTH_NOT_IMPORTED`; absent days inside imported months are `MISSING_MARKET_DATE`. Source daily prices/arrivals are never filled. With only March, the market fact still contains the same 60 observations; coverage warnings remain visible. Complete source availability and final UAT remain dependencies for full acceptance, not blockers to implementing the rest of the approved application.

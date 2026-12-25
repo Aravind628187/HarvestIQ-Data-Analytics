@@ -8,13 +8,14 @@ from .pipeline import build
 
 
 def main():
-    parser = argparse.ArgumentParser(description='HarvestIQ first-slice pipeline')
+    parser = argparse.ArgumentParser(description='HarvestIQ Release 1.0 pipeline')
     parser.add_argument('--input', type=Path, default=Path('private'))
     parser.add_argument('--output', type=Path, default=Path('private/output'))
     parser.add_argument('--key-file', type=Path, default=Path('private/.harvestiq_key'))
     parser.add_argument('--init-key', action='store_true')
     parser.add_argument('--market-csv', type=Path, default=os.environ.get('HARVESTIQ_MARKET_CSV') or None)
     parser.add_argument('--market-config', type=Path, default=os.environ.get('HARVESTIQ_MARKET_CONFIG') or None)
+    parser.add_argument('--market-catalog',type=Path,default=os.environ.get('HARVESTIQ_MARKET_CATALOG') or None)
     parser.add_argument('--market-month', default='2026-03')
     args = parser.parse_args()
     if args.init_key:
@@ -29,14 +30,14 @@ def main():
         return
     try:
         destination = build(args.input, args.output, args.key_file.read_bytes(),
-                            args.market_csv, args.market_config, args.market_month)
+                            args.market_csv, args.market_config, args.market_month, market_catalog=args.market_catalog)
     except ContractError as exc:
         parser.exit(2, f'Contract failure: {exc}\n')
     except Exception:
         # Third-party exceptions can contain row values or SQL parameters.
         parser.exit(2, 'Pipeline failed; no new dataset published. Check file access, key and input contracts.\n')
-    print(f'Validated provisional slice published. Run: {destination.name}.')
-    if args.market_csv is None:
+    print(f'Validated provisional analytics published. Run: {destination.name}.')
+    if args.market_csv is None and args.market_catalog is None:
         print('Market integration BLOCKED: no verified public download supplied; gaps and unmatched rows recorded.')
 
 

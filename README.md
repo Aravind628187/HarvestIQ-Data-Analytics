@@ -55,6 +55,10 @@ Pages: Executive Overview; Data Quality and Reconciliation; Purchase and Sales A
 
 Filters apply in parameterized SQL. Trading chamber is the recorded transaction chamber; stock/profit chamber is the originating purchase lot. Stock snapshots are complete month-end positions within the selected dates. Payment reports use an explicit as-of date and show received/due only where the full payment is recorded; unknown balance estimates remain separate. Downloads are deidentified but financially confidential and must remain private.
 
+The polished interface uses full Indian currency grouping, explicit quantity units and responsive metric cards. Internal trading volume offers Daily, Weekly and Monthly views (Monthly initially); weeks begin Monday and filters apply before aggregation. This control does not add the deferred R19 market arrivals chart. Market charts can focus on one supported market while the comparison report retains all filtered markets. Table formatting changes display copies only; CSV downloads retain original numeric precision and formula neutralization.
+
+Read-only dashboard queries use a bounded in-memory cache keyed by immutable dataset version, SQL and filter parameters. Resolving `CURRENT` on each rerun prevents a newly published version from using an earlier version's cached results. No cache is persisted or sent to an external service. Fonts use installed Arial with a sans-serif fallback.
+
 ## Docker execution
 
 Install/start Docker Desktop from [Docker's macOS instructions](https://docs.docker.com/desktop/setup/install/mac-install/) and wait until `docker info` succeeds. No source data is included in the image.
@@ -89,6 +93,8 @@ python scripts/security_review.py
 python scripts/check_repository.py
 python scripts/dashboard_smoke.py
 ```
+
+For private visual review, `python scripts/dashboard_smoke.py --screenshots` captures every page and chart at desktop/mobile sizes under ignored `private/dashboard_visual_qa/`. Do not commit or upload these financial screenshots. `--startup-only` measures a fresh server/browser context through populated executive KPIs and the first rendered chart; it saves separate private timing evidence.
 
 The local security review prefers the current Release 1.0 output if present and checks all private files are ignored. It scans source names/phones and known key bytes, but is not a general PII detector. Source audit and financial outputs remain private.
 

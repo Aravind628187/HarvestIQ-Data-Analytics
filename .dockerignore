@@ -12,6 +12,7 @@
 !README.md
 !dashboard/
 !dashboard/*.py
+!dashboard/*.css
 !.streamlit/
 !.streamlit/config.toml
 **/__pycache__/

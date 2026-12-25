@@ -2,11 +2,35 @@ from datetime import date
 from decimal import Decimal as D
 import json
 import pandas as pd
+import pytest
 from harvestiq.pipeline import build
 from harvestiq.store import AnalyticsStore,Filters,csv_bytes,resolve_version
 from conftest import write_csv
 
 KEY=b'synthetic-test-key-only-32-bytes!!'
+
+
+def test_trading_aggregation_preserves_filtered_quantity_value_and_weighted_rate(season,tmp_path,raw):
+    rows=[{**raw,'TXN_NO':'synthetic-a','TXN_DATE':'2026-03-01','QTY':'2','UNIT':'Qtl','RATE':'800','AMOUNT':'1600'},
+          {**raw,'TXN_NO':'synthetic-b','TXN_DATE':'2026-03-02','QTY':'6','UNIT':'Qtl','RATE':'1000','AMOUNT':'6000'},
+          {**raw,'TXN_NO':'synthetic-c','TXN_DATE':'2026-03-03','QTY':'10','UNIT':'Qtl','RATE':'1200','AMOUNT':'12000'}]
+    write_csv(season/'YCS_ledger_2026_03.csv',rows)
+    store=AnalyticsStore(build(season,tmp_path/'out',KEY))
+    filters=Filters(start=date(2026,3,1),end=date(2026,3,2),chambers=(1,))
+    for grain,count in [('Daily',2),('Weekly',2),('Monthly',1)]:
+        frame=store.trading(filters,grain)
+        assert len(frame)==count
+        assert frame.qty_qtl.sum()==8
+        assert frame.ledger_value.sum()==7600
+        assert (frame.weighted_rate*frame.qty_qtl).sum()/frame.qty_qtl.sum()==950
+    weekly=store.trading(filters,'Weekly')
+    assert weekly.txn_date.dt.date.tolist()==[date(2026,2,23),date(2026,3,2)]
+    with pytest.raises(ValueError):store.trading(filters,'unsafe')
+    overview=store.executive_summary(filters).iloc[0]
+    assert overview.purchased_qtl==8 and overview.sold_qtl==0
+    assert overview.net_profit==store.profit_summary(filters).net_profit.iloc[0]
+    assert overview.allocated_qtl==store.profit_summary(filters).qty_qtl.iloc[0]
+    assert overview.unmatched_rows==len(store.unmatched(filters))
 
 
 def test_outstanding_never_invents_partial_receipts(season,tmp_path,raw):

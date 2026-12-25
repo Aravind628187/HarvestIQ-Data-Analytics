@@ -19,8 +19,8 @@ Release candidate implementation is on `feat/release-1-analytics`. Client author
 
 | Check | Observed result |
 |---|---|
-| Native automated suite | 146 passed, including original 122 tests |
-| Docker automated suite | 146 passed in read-only container |
+| Native automated suite | 155 passed, including original 122 tests |
+| Docker automated suite | 155 passed in read-only container |
 | Actual ledger reconciliation | 2,481 read = 2,404 used + 77 excluded; every file independently verified |
 | Source preservation | Manifest checksums independently verified against originals |
 | Actual market data | 60 March observations; eleven monthly exports missing |
@@ -28,12 +28,12 @@ Release candidate implementation is on `feat/release-1-analytics`. Client author
 | Calculator references | INR 126 / 47.6696 kg and INR 196 / 45.9007 kg pass |
 | Determinism | Synthetic table hashes and report bytes agree across independent builds; actual native/container evidence remains private |
 | Findings PDF | Six pages; actual text fits within page body |
-| Native Chrome browser QA | All nine pages pass; 390-pixel viewport has zero horizontal overflow |
-| Startup samples | Server ready 0.633–0.931 s; executive KPI visible 3.616–5.805 s after fresh server launch with Chrome prelaunched |
+| Native Chrome browser QA | All nine pages visually reviewed at 1440/390 pixels, including complete charts; zero page overflow or clipped KPI values |
+| Startup samples | Final-font full-view samples: 3.121 s, 4.722 s and 9.767 s, including first chart; cold-start variability remains |
 | Privacy | Repository guard and targeted source-name/phone/key scan pass; all private files ignored |
 | Dependency integrity | pip check passes |
 
-The five-second rendered-dashboard startup target is **not consistently met** across these local samples. It is not a performance guarantee for the client's laptop. Repeat with `python scripts/dashboard_smoke.py` after building the dataset; installed Chrome is required. Synthetic AppTest CI checks require no browser download.
+The five-second rendered-dashboard startup target is **not consistently met** across these local samples despite query consolidation, versioned in-memory caching, a monthly default chart and installed fonts. Two final-font samples met the target; one cold sample took 9.767 s. This remains an explicit performance limitation. It is not a performance guarantee for the client's laptop. Repeat with `python scripts/dashboard_smoke.py` after building the dataset; installed Chrome is required. Synthetic AppTest CI checks require no browser download.
 
 [Implementation CI](https://github.com/Aravind628187/HarvestIQ-Data-Analytics/actions/runs/51803628301) checks commit `c414a30`; inspect the latest branch checks before merging. [Draft PR #1](https://github.com/Aravind628187/HarvestIQ-Data-Analytics/pull/1) is open for review; main remains unchanged. Historical First Slice success does not establish this release's CI status. The workflow uses synthetic data only, including Docker and localhost dashboard health checks; it uploads no client artifacts. The repository is public at verification time, so only sanitized source/documentation may be published.
 
@@ -57,3 +57,5 @@ HARVESTIQ_OUTPUT=private/release_output streamlit run dashboard/app.py \
 ```
 
 Open http://127.0.0.1:8501. Fresh environment and Docker instructions are in README.md. Resolve `private/release_output/CURRENT` for confidential generated reports; they are intentionally absent from Git. No private data has been deployed publicly.
+
+The dashboard presentation polish, aggregation semantics and private QA process are documented in [dashboard_polish.md](docs/dashboard_polish.md). Business calculations, source data and the R19 deferral remain unchanged.

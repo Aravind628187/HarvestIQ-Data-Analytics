@@ -59,9 +59,14 @@ class AnalyticsStore:
         condition,params=where(filters,'txn_date')
         return self.query('SELECT * FROM fact_transaction WHERE '+condition+' ORDER BY txn_date,source_row_id',params)
 
-    def trading(self,filters: Filters) -> pd.DataFrame:
+    def trading(self,filters: Filters,frequency: str='Daily') -> pd.DataFrame:
+        # Restrict the SQL fragment to this internal allowlist. Filter original
+        # dates before grouping; boundary weeks/months never add unselected rows.
+        grains={'Daily':'day','Weekly':'week','Monthly':'month'}
+        if frequency not in grains:
+            raise ValueError('Unsupported trading frequency')
         condition,params=where(filters,'txn_date')
-        return self.query('''SELECT txn_date,txn_type,sum(qty_qtl) qty_qtl,sum(amount_inr) ledger_value,
+        return self.query("SELECT date_trunc('"+grains[frequency]+"',txn_date)::DATE AS txn_date,"+'''txn_type,sum(qty_qtl) qty_qtl,sum(amount_inr) ledger_value,
           sum(qty_qtl*rate_qtl)/nullif(sum(qty_qtl),0) weighted_rate FROM fact_transaction
           WHERE '''+condition+' GROUP BY ALL ORDER BY 1,2',params)
 
@@ -70,6 +75,22 @@ class AnalyticsStore:
         return self.query('''SELECT txn_type,count(*) rows,sum(qty_qtl) qty_qtl,sum(amount_inr) ledger_value,
           sum(qty_qtl*rate_qtl)/nullif(sum(qty_qtl),0) weighted_rate
           FROM fact_transaction WHERE '''+condition+' GROUP BY txn_type ORDER BY 1',params)
+
+    def executive_summary(self,filters: Filters) -> pd.DataFrame:
+        """Existing overview measures in one read-only connection/round trip."""
+        transactions,trade_params=where(filters,'txn_date')
+        events,event_params=where(filters,'sale_date')
+        return self.query('''WITH trading AS (
+          SELECT coalesce(sum(qty_qtl) FILTER(WHERE txn_type='purchase'),0) purchased_qtl,
+                 coalesce(sum(qty_qtl) FILTER(WHERE txn_type='sale'),0) sold_qtl
+          FROM fact_transaction WHERE '''+transactions+'''), profit AS (
+          SELECT coalesce(sum(net_profit),0) net_profit,
+                 coalesce(sum(qty_sold_qtl),0) allocated_qtl
+          FROM v_profitability_events WHERE '''+events+'''), unmatched AS (
+          SELECT count(*) unmatched_rows,coalesce(sum(u.qty_qtl),0) unmatched_qtl
+          FROM fact_unmatched_sale u JOIN fact_transaction t ON u.sale_txn_key=t.txn_key
+          WHERE '''+events+''') SELECT * FROM trading CROSS JOIN profit CROSS JOIN unmatched''',
+          trade_params+event_params+event_params)
 
     def allocations(self,filters: Filters,cohort: bool=False) -> pd.DataFrame:
         condition,params=where(filters,'sale_date')
@@ -119,6 +140,12 @@ class AnalyticsStore:
         condition,params=where(filters,'sale_date')
         return self.query('''SELECT u.*,t.chamber_key,t.variety,t.grade FROM fact_unmatched_sale u
           JOIN fact_transaction t ON u.sale_txn_key=t.txn_key WHERE '''+condition+' ORDER BY sale_date,sale_txn_key',params)
+
+    def unmatched_summary(self,filters: Filters) -> pd.DataFrame:
+        condition,params=where(filters,'sale_date')
+        return self.query('''SELECT count(*) rows,coalesce(sum(u.qty_qtl),0) qty_qtl
+          FROM fact_unmatched_sale u JOIN fact_transaction t ON u.sale_txn_key=t.txn_key
+          WHERE '''+condition,params)
 
     def writeoffs(self,filters: Filters) -> pd.DataFrame:
         condition,params=where(filters,'event_date')

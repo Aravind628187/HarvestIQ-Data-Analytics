@@ -20,6 +20,10 @@ def test_dashboard_all_pages_and_filters(season,tmp_path,monkeypatch):
         assert not at.exception
         assert not at.error, f'{page}: sanitized internal-error state'
     at.radio(key='page').set_value('Executive Overview').run()
+    assert at.radio(key='trading_frequency').value=='Monthly'
+    for grain in ('Daily','Weekly','Monthly'):
+        at.radio(key='trading_frequency').set_value(grain).run()
+        assert not at.exception and not at.error
     at.multiselect[2].set_value(['Safed']).run()
     assert not at.exception and not at.error
 

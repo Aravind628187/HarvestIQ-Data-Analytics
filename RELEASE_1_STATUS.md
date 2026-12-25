@@ -29,13 +29,13 @@ Release candidate implementation is on `feat/release-1-analytics`. Client author
 | Determinism | Synthetic table hashes and report bytes agree across independent builds; actual native/container evidence remains private |
 | Findings PDF | Six pages; actual text fits within page body |
 | Native Chrome browser QA | All nine pages pass; 390-pixel viewport has zero horizontal overflow |
-| Startup sample | Server ready 0.931 s; executive KPI visible 5.805 s after fresh server launch with Chrome prelaunched |
+| Startup samples | Server ready 0.633–0.931 s; executive KPI visible 3.616–5.805 s after fresh server launch with Chrome prelaunched |
 | Privacy | Repository guard and targeted source-name/phone/key scan pass; all private files ignored |
 | Dependency integrity | pip check passes |
 
-The five-second rendered-dashboard startup target is **not met** by this local sample. It is not a performance guarantee for the client's laptop. Repeat with `python scripts/dashboard_smoke.py` after building the dataset; installed Chrome is required. Synthetic AppTest CI checks require no browser download.
+The five-second rendered-dashboard startup target is **not consistently met** across these local samples. It is not a performance guarantee for the client's laptop. Repeat with `python scripts/dashboard_smoke.py` after building the dataset; installed Chrome is required. Synthetic AppTest CI checks require no browser download.
 
-GitHub Actions must be checked for the published feature-branch commit; historical First Slice success does not establish this release's CI status. The workflow uses synthetic data only, including Docker and localhost dashboard health checks; it uploads no client artifacts. The repository is public at verification time, so only sanitized source/documentation may be published.
+[Implementation CI](https://github.com/Aravind628187/HarvestIQ-Data-Analytics/actions/runs/51803628301) checks commit `c414a30`; inspect the latest branch checks before merging. [Draft PR #1](https://github.com/Aravind628187/HarvestIQ-Data-Analytics/pull/1) is open for review; main remains unchanged. Historical First Slice success does not establish this release's CI status. The workflow uses synthetic data only, including Docker and localhost dashboard health checks; it uploads no client artifacts. The repository is public at verification time, so only sanitized source/documentation may be published.
 
 ## Remaining dependencies and review
 

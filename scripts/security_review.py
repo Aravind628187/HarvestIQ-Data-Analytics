@@ -47,7 +47,7 @@ def review(root):
         path=root/name
         if path.is_file() and contains_private(path.read_bytes(),tokens,secrets):
             raise ValueError('Known private source value found in a Git candidate; values suppressed')
-    output=private/'output'
+    output=private/('release_output' if (private/'release_output'/'CURRENT').exists() else 'output')
     run=output/(output/'CURRENT').read_text().strip()
     count=0
     with duckdb.connect(str(run/'harvestiq.duckdb'),read_only=True) as con:

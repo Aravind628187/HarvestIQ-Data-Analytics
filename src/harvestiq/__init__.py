@@ -1,3 +1,3 @@
-"""First slice only: immutable ingestion, cleaning, audit and market comparison."""
+"""Private Release 1.0 ledger, market, inventory and storage analytics."""
 
-RULES_VERSION = "first-slice-2"
+RULES_VERSION = "release-1-model-1"

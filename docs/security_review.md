@@ -1,6 +1,6 @@
 # First-slice security review — 24 December 2026
 
-Publication is limited to verified source, synthetic tests, configuration and sanitized documentation after the final staged-content review. Confidential inputs and generated output remain local. The user has explicitly authorized the initial sanitized source commit and push to `main`; further product development still requires client approval.
+Publication is limited to verified source, synthetic tests, configuration and sanitized documentation after the final staged-content review. Confidential inputs and generated output remain local. The user has explicitly authorized the initial sanitized source commit and push to `main`; remaining Release 1.0 development was subsequently authorized; public private-data deployment is prohibited.
 
 ## Controls reviewed
 
@@ -21,4 +21,4 @@ Source acquisition receipts contain only public request details and responses an
 
 ## Remaining gate
 
-Security review does not grant client first-slice acceptance or permission for further development. The user explicitly authorized this initial source publication to `main`; subsequent changes still require appropriate review and authorization. Never force-add client data, private outputs or source keys, including in a private repository.
+Security review does not grant final UAT/production acceptance or authorize public exposure of client data. The user explicitly authorized this initial source publication to `main`; subsequent changes still require appropriate review and authorization. Never force-add client data, private outputs or source keys, including in a private repository.

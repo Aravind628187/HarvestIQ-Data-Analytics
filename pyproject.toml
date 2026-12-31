@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "harvestiq"
-version = "1.0.0a1"
-description = "HarvestIQ first-slice ledger validation and reconciliation"
+version = "1.0.0rc1"
+description = "HarvestIQ trading, inventory, storage and payment analytics"
 requires-python = ">=3.11"
-dependencies = ["pandas==3.1.2", "pandera==0.37.1", "duckdb==2.0.1", "pyarrow==27.0.0"]
+dependencies = ["pandas==3.1.2", "pandera==0.37.1", "duckdb==2.0.1", "pyarrow==26.0.1", "streamlit==1.69.0", "plotly==7.3.0", "reportlab==5.2.0"]
 
 [project.optional-dependencies]
 test = ["pytest==9.2.0"]

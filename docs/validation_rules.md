@@ -1,6 +1,6 @@
 # First-slice validation rules
 
-The review used all four supplied PDFs and all twelve CSVs. Later user instructions supersede the older approval labels and seasonal charge language in the supplied design/BRD. The first-slice gate still applies. These handling rules implement the supplied design provisionally and are versioned as `first-slice-2`; ambiguous commercial assumptions remain recorded in the decision log.
+The review used all four supplied PDFs and all twelve CSVs. Later user instructions supersede the older approval labels and seasonal charge language in the supplied design/BRD. Remaining Release 1.0 development was authorized at 18:23 IST on 24 December 2026; source-cleaning contracts remain unchanged. These handling rules implement the supplied design provisionally and were established in `first-slice-2` and carried into `release-1-model-1`; ambiguous commercial assumptions remain recorded in the decision log.
 
 ## File and row contract
 

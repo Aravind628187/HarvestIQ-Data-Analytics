@@ -1,4 +1,4 @@
-name: First slice checks
+name: HarvestIQ release checks
 on:
   push:
   pull_request:
@@ -21,5 +21,15 @@ jobs:
       - run: pytest
       - name: Build and test Docker image with synthetic fixtures only
         run: |
-          docker build -t harvestiq:first-slice .
-          docker run --rm --read-only --tmpfs /tmp --entrypoint pytest harvestiq:first-slice -p no:cacheprovider
+          docker build -t harvestiq:release .
+          docker run --rm --read-only --tmpfs /tmp --entrypoint pytest harvestiq:release -p no:cacheprovider
+
+      - name: Dashboard localhost smoke check without private data
+        run: |
+          docker run -d --rm --name harvestiq-ui-ci --read-only --tmpfs /tmp -p 127.0.0.1:8501:8501 --entrypoint streamlit harvestiq:release run dashboard/app.py --server.address 0.0.0.0 --server.port 8501
+          trap 'docker stop harvestiq-ui-ci' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8501/_stcore/health; then exit 0; fi
+            sleep 1
+          done
+          exit 1
